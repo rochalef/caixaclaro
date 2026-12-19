@@ -57,7 +57,7 @@
   function renderPanel(s) {
     var t = s.totals, av = $('avail');
     av.textContent = brl.format(t.avail); av.className = 'big' + (t.avail < 0 ? ' neg' : '');
-    $('vIn').textContent = brl.format(t.sale); $('vOut').textContent = brl.format(t.cost); $('vWd').textContent = brl.format(t.draw);
+    $('vIn').textContent = brl.format(t.sale); $('vOut').textContent = brl.format(t.cost); $('vWd').textContent = brl.format(t.draw); $('vProfit').textContent = brl.format(t.profit);
     var max = Math.max(t.sale, t.cost + t.draw, 1);
     setBar('bIn', t.sale, max); setBar('bOut', t.cost, max); setBar('bWd', t.draw, max);
     $('hint').textContent = !t.count ? 'Registre uma venda para começar.' :
@@ -66,7 +66,7 @@
     if (!s.entries.length) { var li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Nenhum registro nesta semana.'; ul.appendChild(li); }
     s.entries.forEach(function (e) {
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b');
-      a.textContent = TYPES[e.type]; b.textContent = (e.type === 'sale' ? '+ ' : '− ') + brl.format(e.amount);
+      a.textContent = TYPES[e.type] + (e.note ? ' · ' + e.note : ''); b.textContent = (e.type === 'sale' ? '+ ' : '− ') + brl.format(e.amount);
       li.appendChild(a); li.appendChild(b); ul.appendChild(li);
     });
   }
@@ -125,7 +125,7 @@
   }
 
   /* ---------- eventos ---------- */
-  ['vendi 50 Pix', 'gastei 30 gasolina', 'tirei 20 pra casa', 'resumo'].forEach(function (c) {
+  ['vendi 50 Pix', 'gastei 30 gasolina', 'gastei 20 com a casa', 'resumo'].forEach(function (c) {
     var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = c;
     b.addEventListener('click', function () { send(c, false); }); $('chips').appendChild(b);
   });

@@ -81,8 +81,9 @@ function parseValue(t) {
 }
 function classify(t) {
   const n = norm(t);
-  if (/(tirei|retirei|peguei|pra casa|para casa|pessoal|pra mim|para mim)/.test(n)) return 'draw';
   if (/(vendi|venda|recebi|ganhei|entrou|entrada|faturei)/.test(n)) return 'sale';
+  // Gastos da casa pagos com o caixa são retiradas pessoais.
+  if (/(tirei|retirei|peguei|retirada|pessoal|pra mim|para mim|pra casa|para casa|com a casa|na minha casa|despesa de casa|gasto de casa|de casa|em casa)/.test(n)) return 'draw';
   if (/(gastei|paguei|comprei|gasto|despesa|saiu|fornecedor|gasolina|aluguel|pagamento)/.test(n)) return 'cost';
   return null;
 }
@@ -103,7 +104,7 @@ async function getTotals(uid) {
 async function snapshot(uid, withMessages) {
   const out = { totals: await getTotals(uid) };
   const e = await pool.query(
-    `SELECT id, type, amount::float8 AS amount, created_at FROM entries
+    `SELECT id, type, amount::float8 AS amount, note, created_at FROM entries
       WHERE user_id = $1 AND created_at >= ${WEEK_START} ORDER BY id DESC LIMIT 40`, [uid, TZ]);
   out.entries = e.rows;
   if (withMessages) {
@@ -211,7 +212,7 @@ app.post('/api/chat', needUser, chatLimiter, wrap(async (req, res) => {
   } else {
     const v = parseValue(text), type = classify(text);
     if (v === null || type === null || v <= 0 || v > 9999999) {
-      reply = 'Não entendi. Tente assim:\n• “vendi 50 Pix”\n• “gastei 30 gasolina”\n• “tirei 20 pra casa”';
+      reply = 'Não entendi. Tente assim:\n• “vendi 50 Pix”\n• “gastei 30 gasolina”\n• “gastei 20 com a casa”';
     } else {
       await pool.query('INSERT INTO entries (user_id, type, amount, note) VALUES ($1,$2,$3,$4)', [uid, type, v, text]);
       const t = await getTotals(uid);
